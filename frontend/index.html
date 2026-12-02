@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viewer Dashboard — LANCast Screen Share</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="page-body">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8"></path>
+            <path d="M12 17v4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>LANCast <span class="role-badge role-badge--viewer">Viewer</span></h1>
+          <p>Live Local Wi-Fi Broadcast</p>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <div id="hostStatusPill" class="status-pill status-pill--connecting">
+          <span class="status-dot"></span>
+          <span id="hostStatusText">Connecting...</span>
+        </div>
+        <div class="status-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span><strong id="viewerCountText">0</strong> Viewers</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="errorAlert" class="alert alert--error" role="alert">
+      <div id="errorAlertText"></div>
+      <button id="errorAlertClose" class="alert-close" type="button" aria-label="Dismiss alert">&times;</button>
+    </div>
+
+    <div class="viewer-layout">
+      <section class="card">
+        <div id="playerContainer" class="stage-wrapper viewer-stage">
+          <video id="remoteVideo" class="stage-video" autoplay playsinline muted></video>
+
+          <div id="stagePlaceholder" class="stage-placeholder">
+            <div class="placeholder-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="2"></circle>
+                <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"></path>
+              </svg>
+            </div>
+            <h2 id="placeholderTitle">Waiting for Host Broadcast</h2>
+            <p id="placeholderMessage">
+              Connected to the local Wi-Fi server. The live screen stream will appear automatically as soon as the host starts sharing.
+            </p>
+          </div>
+
+          <div id="autoplayPrompt" class="autoplay-prompt">
+            <button id="tapToPlayBtn" type="button" class="btn btn-primary">
+              Tap to Watch Live Screen
+            </button>
+          </div>
+
+          <div class="stage-overlay-top">
+            <span id="liveBadge" class="overlay-chip" style="display: none;">
+              <span class="status-dot" style="background: var(--success);"></span>
+              LIVE
+            </span>
+            <span id="streamResolutionChip" class="overlay-chip" style="display: none;"></span>
+          </div>
+
+          <div class="stage-overlay-bottom">
+            <div class="btn-group">
+              <button id="muteToggleBtn" type="button" class="btn btn-secondary btn-sm" style="display: none;">
+                Unmute Audio
+              </button>
+              <button id="reconnectBtn" type="button" class="btn btn-secondary btn-sm" style="display: none;">
+                Reconnect Stream
+              </button>
+            </div>
+
+            <button id="fullscreenBtn" type="button" class="btn btn-secondary btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              <span id="fullscreenLabel">Fullscreen</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="info-strip">
+        <div class="info-tile">
+          <span>Host Status</span>
+          <strong id="hostDetailText">Checking...</strong>
+        </div>
+        <div class="info-tile">
+          <span>Stream State</span>
+          <strong id="streamStateText">Standby</strong>
+        </div>
+        <div class="info-tile">
+          <span>Connected Viewers</span>
+          <strong id="viewerCountTile">0</strong>
+        </div>
+        <div class="info-tile">
+          <span>Access Mode</span>
+          <strong>View Only (Read-Only)</strong>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/viewer.js"></script>
+</body>
+</html>

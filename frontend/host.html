@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Host Dashboard — LANCast Screen Share</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="page-body">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8"></path>
+            <path d="M12 17v4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>LANCast <span class="role-badge">Host</span></h1>
+          <p>Real-Time Wi-Fi Screen Broadcasting</p>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <div id="serverStatusPill" class="status-pill status-pill--connecting">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">Connecting...</span>
+        </div>
+        <div id="broadcastStatusPill" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="broadcastStatusText">Idle</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="errorAlert" class="alert alert--error" role="alert">
+      <div id="errorAlertText"></div>
+      <button id="errorAlertClose" class="alert-close" type="button" aria-label="Dismiss alert">&times;</button>
+    </div>
+
+    <div class="host-grid">
+      <!-- Left: Live Preview & Broadcast Controls -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7"></polygon>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+            </svg>
+            Live Screen Preview
+          </h2>
+          <span id="streamMetaBadge" class="muted">No active capture</span>
+        </div>
+
+        <div class="stage-wrapper">
+          <video id="previewVideo" class="stage-video" autoplay muted playsinline></video>
+          <div id="previewPlaceholder" class="stage-placeholder">
+            <div class="placeholder-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </div>
+            <h2>Ready to Broadcast</h2>
+            <p>
+              Choose your capture preference below and click <strong>Start Screen Sharing</strong> to share your entire desktop, an application window, or a browser tab over your Wi-Fi network.
+            </p>
+          </div>
+          <div class="stage-overlay-top">
+            <span id="liveChip" class="overlay-chip" style="display: none;">
+              <span class="status-dot" style="background: var(--success);"></span>
+              LIVE PREVIEW
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="options-grid">
+            <div class="field">
+              <label for="surfaceSelect">Capture Source Preference</label>
+              <select id="surfaceSelect" class="select-input">
+                <option value="monitor">Entire Screen (Desktop)</option>
+                <option value="window">Application Window</option>
+                <option value="browser">Browser Tab</option>
+                <option value="any">Ask Each Time</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="qualitySelect">Stream Quality Preset</label>
+              <select id="qualitySelect" class="select-input">
+                <option value="1080p60">1080p · 60 FPS (Smooth)</option>
+                <option value="1080p30" selected>1080p · 30 FPS (Balanced)</option>
+                <option value="720p30">720p · 30 FPS (Low Bandwidth)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Audio Sharing</label>
+              <div class="toggle-row">
+                <div class="toggle-label">
+                  <span>Include Audio</span>
+                  <small>System or tab audio</small>
+                </div>
+                <label class="switch">
+                  <input id="audioToggle" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="btn-group">
+            <button id="startBtn" type="button" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="10 8 16 12 10 16 10 8" fill="currentColor"></polygon>
+              </svg>
+              Start Screen Sharing
+            </button>
+            <button id="stopBtn" type="button" class="btn btn-danger" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"></rect>
+              </svg>
+              Stop Screen Sharing
+            </button>
+          </div>
+          <span class="muted">Viewers receive read-only video &amp; cannot control your PC.</span>
+        </div>
+      </section>
+
+      <!-- Right: Viewer Stats & QR Join Card -->
+      <aside class="sidebar-stack">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Session Metrics</h2>
+          </div>
+          <div class="card-body">
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label">Connected Viewers</div>
+                <div id="viewerCountValue" class="stat-value">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Active Streams</div>
+                <div id="peerCountValue" class="stat-value">0</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Join From Other Devices</h2>
+          </div>
+          <div class="card-body qr-box">
+            <div class="qr-frame">
+              <img id="qrImage" alt="QR Code to open Viewer Dashboard" />
+            </div>
+
+            <p class="muted" style="margin: 0;">
+              Scan this QR code or open the local Wi-Fi URL below on any phone, tablet, or laptop on the same network.
+            </p>
+
+            <div id="adapterField" class="field" style="width: 100%; display: none; text-align: left;">
+              <label for="adapterSelect">Network Adapter</label>
+              <select id="adapterSelect" class="select-input"></select>
+            </div>
+
+            <div class="url-copy-group">
+              <span id="lanUrlText" class="url-text">Detecting LAN IP...</span>
+              <button id="copyUrlBtn" type="button" class="btn btn-secondary btn-sm">Copy</button>
+            </div>
+
+            <a id="openViewerLink" href="/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="width: 100%;">
+              Preview Viewer Page
+            </a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/host.js"></script>
+</body>
+</html>

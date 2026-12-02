@@ -1,0 +1,22 @@
+{
+  "name": "lan-screen-share",
+  "version": "1.0.0",
+  "description": "Real-time LAN Wi-Fi screen sharing web application using WebRTC, Socket.IO, Node.js, and Express.js",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js"
+  },
+  "keywords": [
+    "webrtc",
+    "screen-sharing",
+    "lan",
+    "socket.io",
+    "express"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}
