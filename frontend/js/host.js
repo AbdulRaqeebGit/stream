@@ -36,15 +36,20 @@
     lanUrlText: document.getElementById('lanUrlText'),
     copyUrlBtn: document.getElementById('copyUrlBtn'),
     openViewerLink: document.getElementById('openViewerLink'),
+    pinAuthCard: document.getElementById('pinAuthCard'),
+    pinAuthForm: document.getElementById('pinAuthForm'),
+    pinInput: document.getElementById('pinInput'),
   };
 
   let localStream = null;
   let isHostAuthorized = false;
   let currentViewerUrl = '';
+  let iceServers = [];
+  let hostPin = sessionStorage.getItem('lancast_host_pin') || '';
   const peers = new Map(); // viewerId -> { pc, pendingCandidates }
 
   const socket = io({
-    auth: { role: 'host' },
+    auth: { role: 'host', hostPin },
     reconnection: true,
     reconnectionDelay: 1000,
     reconnectionDelayMax: 5000,
@@ -111,6 +116,9 @@
       const data = await response.json();
 
       currentViewerUrl = data.viewerUrl;
+      if (Array.isArray(data.iceServers)) {
+        iceServers = data.iceServers;
+      }
       els.lanUrlText.textContent = data.viewerUrl;
       els.qrImage.src = data.qrDataUrl;
       els.openViewerLink.href = data.viewerUrl;
@@ -269,7 +277,7 @@
     }
 
     const pc = new RTCPeerConnection({
-      iceServers: [], // Direct LAN peer-to-peer without external STUN/internet
+      iceServers,
     });
 
     const peerEntry = {
@@ -388,6 +396,18 @@
   els.startBtn.addEventListener('click', startSharing);
   els.stopBtn.addEventListener('click', () => stopSharing(true));
 
+  els.pinAuthForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const enteredPin = els.pinInput.value.trim();
+    if (!enteredPin) return;
+    hostPin = enteredPin;
+    sessionStorage.setItem('lancast_host_pin', hostPin);
+    clearError();
+    socket.auth = { role: 'host', hostPin };
+    socket.disconnect();
+    socket.connect();
+  });
+
   // Socket.IO lifecycle & signaling
   socket.on('connect', () => {
     setServerStatus('connected', 'Server Connected');
@@ -396,25 +416,44 @@
   socket.on('disconnect', (reason) => {
     isHostAuthorized = false;
     setServerStatus('connecting', 'Reconnecting...');
-    if (reason === 'io server disconnect') {
+    if (reason === 'io server disconnect' && els.pinAuthCard.style.display === 'none') {
       showError('Disconnected by server.');
     }
   });
 
   socket.on('connect_error', () => {
     setServerStatus('error', 'Server Offline');
-    showError('Cannot reach the local signaling server. Ensure Node.js backend is running.');
+    showError('Cannot reach the signaling server. Ensure the backend is running.');
   });
 
-  socket.on('host:error', ({ message }) => {
+  socket.on('host:auth-required', ({ message }) => {
     isHostAuthorized = false;
-    setServerStatus('error', 'Host Blocked');
     els.startBtn.disabled = true;
+    els.pinAuthCard.style.display = 'block';
+    setServerStatus('connecting', 'PIN Required');
+    if (message) clearError();
+  });
+
+  socket.on('host:error', ({ code, message }) => {
+    isHostAuthorized = false;
+    els.startBtn.disabled = true;
+    if (code === 'INVALID_PIN') {
+      sessionStorage.removeItem('lancast_host_pin');
+      hostPin = '';
+      els.pinAuthCard.style.display = 'block';
+      setServerStatus('error', 'Invalid PIN');
+    } else {
+      setServerStatus('error', 'Host Blocked');
+    }
     showError(message || 'Host authorization failed.');
   });
 
-  socket.on('host:registered', ({ viewerIds }) => {
+  socket.on('host:registered', ({ viewerIds, iceServers: serverIce }) => {
     isHostAuthorized = true;
+    if (Array.isArray(serverIce)) {
+      iceServers = serverIce;
+    }
+    els.pinAuthCard.style.display = 'none';
     clearError();
     if (!localStream && checkSecureScreenSupport()) {
       els.startBtn.disabled = false;

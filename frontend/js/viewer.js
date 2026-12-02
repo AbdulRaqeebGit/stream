@@ -27,6 +27,7 @@
   let peerConnection = null;
   let pendingCandidates = [];
   let activeStream = null;
+  let iceServers = [];
   let lastRoomState = {
     isBroadcasting: false,
     viewerCount: 0,
@@ -164,7 +165,7 @@
     els.streamStateText.textContent = 'Connecting WebRTC...';
 
     const pc = new RTCPeerConnection({
-      iceServers: [], // Direct LAN peer-to-peer without external STUN/internet
+      iceServers,
     });
     peerConnection = pc;
     pendingCandidates = [];
@@ -289,6 +290,9 @@
   });
 
   socket.on('viewer:registered', (snapshot) => {
+    if (snapshot && Array.isArray(snapshot.iceServers)) {
+      iceServers = snapshot.iceServers;
+    }
     applyRoomState(snapshot);
   });
 

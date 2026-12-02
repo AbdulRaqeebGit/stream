@@ -569,6 +569,34 @@ body.page-body {
   border-color: var(--accent-primary);
 }
 
+.pin-card {
+  margin-bottom: 20px;
+}
+
+.pin-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pin-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.pin-input:focus {
+  border-color: var(--accent-primary);
+}
+
 .toggle-row {
   display: flex;
   align-items: center;

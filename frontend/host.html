@@ -42,6 +42,28 @@
       <button id="errorAlertClose" class="alert-close" type="button" aria-label="Dismiss alert">&times;</button>
     </div>
 
+    <section id="pinAuthCard" class="card pin-card" style="display: none;">
+      <div class="card-header">
+        <h2 class="card-title">Host Authentication Required</h2>
+      </div>
+      <div class="card-body">
+        <p class="muted" style="margin-top: 0;">
+          Enter your <strong>Host PIN</strong> (set via <code>HOST_PIN</code> environment variable or printed in server logs) to unlock screen broadcasting.
+        </p>
+        <form id="pinAuthForm" class="pin-form">
+          <input
+            id="pinInput"
+            type="password"
+            class="pin-input"
+            placeholder="Enter Host PIN"
+            autocomplete="current-password"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Unlock Host Controls</button>
+        </form>
+      </div>
+    </section>
+
     <div class="host-grid">
       <!-- Left: Live Preview & Broadcast Controls -->
       <section class="card">

@@ -1,6 +1,6 @@
-# LANCast — Real-Time LAN Screen Sharing Web Application
+# LANCast — Real-Time Screen Sharing Web Application
 
-LANCast is a real-time local Wi-Fi screen broadcasting platform built with **Node.js**, **Express.js**, **Socket.IO**, and **WebRTC**. One host computer shares its desktop, an application window, or a browser tab, and anyone on the same Wi-Fi network can watch live in read-only mode on a phone, tablet, or laptop without logging in or needing internet access after setup.
+LANCast is a real-time screen broadcasting platform built with **Node.js**, **Express.js**, **Socket.IO**, and **WebRTC**. It works both **offline on a local Wi-Fi LAN** and **online when deployed to Render or Railway**.
 
 ## Features
 
@@ -9,9 +9,11 @@ LANCast is a real-time local Wi-Fi screen broadcasting platform built with **Nod
 - **Capture Source Preference**: Entire Screen (Desktop), Application Window, or Browser Tab.
 - **Stream Quality Presets** (`1080p @ 60 FPS`, `1080p @ 30 FPS`, `720p @ 30 FPS`) and optional system/tab audio toggle.
 - **Live Screen Preview** directly in the dashboard.
-- **Automatic QR Code & LAN URL** generation for instant mobile joining.
+- **Automatic QR Code & URL** generation for instant mobile joining (LAN IP locally, or HTTPS URL when deployed online).
 - **Live Viewer & Peer Counters** updated automatically as viewers join and leave.
-- **Host-Only Enforcement**: Remote devices on the LAN cannot access `/host` or emit host broadcasting controls.
+- **Host-Only Protection**:
+  - In **LAN mode**, only the host computer (`localhost`) can open `/host` or broadcast.
+  - In **Cloud mode**, `/host` is protected by a `HOST_PIN`.
 
 ### Viewer Dashboard (`/` or `/viewer`)
 - **Zero-Login Real-Time Viewing** over low-latency WebRTC.
@@ -25,8 +27,8 @@ LANCast is a real-time local Wi-Fi screen broadcasting platform built with **Nod
 ```text
 stream/
 ├── backend/
-│   ├── network.js         # LAN IPv4 discovery & host address validation
-│   └── server.js          # Express HTTP server, QR API, Socket.IO WebRTC signaling
+│   ├── network.js         # LAN IPv4 discovery & local host verification
+│   └── server.js          # Express server, QR API, Host PIN auth & Socket.IO signaling
 ├── frontend/
 │   ├── css/
 │   │   └── styles.css     # Modern responsive dark UI
@@ -36,46 +38,54 @@ stream/
 │   ├── host.html          # Host Dashboard
 │   └── index.html         # Viewer Dashboard
 ├── package.json
+├── render.yaml            # Render deployment blueprint
 └── README.md
 ```
 
-## Installation
+## Installation & Running Locally (Wi-Fi LAN)
 
-1. Ensure **Node.js** (v18 or higher recommended) is installed.
-2. Open a terminal in the project directory (`c:\Users\a.raqeeb.dev\Desktop\stream`) and install dependencies:
+1. Ensure **Node.js** (v18+) is installed.
+2. Install dependencies:
 
 ```bash
 npm install
 ```
 
-*(Note: On Windows PowerShell if `npm.ps1` is blocked by execution policy, run `npm.cmd install`.)*
+*(In Windows PowerShell if `npm.ps1` is blocked by execution policy, use `npm.cmd install`.)*
 
-## Running the Project
-
-Start the server:
+3. Start the server:
 
 ```bash
 npm start
 ```
 
-*(Or `node backend/server.js` / `npm.cmd start`.)*
+4. **Host Computer**: Open `http://localhost:3000/host` and click **Start Screen Sharing**.
+5. **Viewers (Same Wi-Fi)**: Scan the QR code on the Host Dashboard or open the printed LAN URL (e.g. `http://192.168.1.42:3000`).
 
-When started, the terminal prints both URLs, for example:
+---
 
-```text
-Host Dashboard : http://localhost:3000/host
-Viewer URL     : http://192.168.1.42:3000
+## Deploying Online (Render / Railway)
+
+> **Why not Vercel?** Vercel runs Node.js as stateless serverless functions and does not support a persistent Socket.IO WebSocket server or in-memory room state. Use **Render**, **Railway**, or **Fly.io** instead.
+
+### Deploy on Render
+1. Push this repository to **GitHub**.
+2. Go to [Render](https://render.com) → **New +** → **Web Service** (or **Blueprint** using `render.yaml`).
+3. Connect your GitHub repository:
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start`
+   - **Health Check Path**: `/health`
+4. Add Environment Variables:
+   - `HOST_PIN`: Choose a secret PIN (e.g. `482910`) used to unlock `/host` on the live site.
+   - *(Optional)* `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` if viewers are behind strict mobile carrier NATs/firewalls.
+5. Once deployed:
+   - Open `https://<your-app>.onrender.com/host`, enter your `HOST_PIN`, and start sharing.
+   - Share `https://<your-app>.onrender.com` (or its QR code) with viewers.
+
+### Push to GitHub
+
+```bash
+git remote add origin https://github.com/<your-username>/<your-repo>.git
+git branch -M main
+git push -u origin main
 ```
-
-You can also change the port with `PORT=8080 node backend/server.js` (or `$env:PORT=8080; node backend/server.js` in PowerShell).
-
-## Accessing from Other Devices on the Same Wi-Fi
-
-1. **On the Host Computer**:
-   - Open `http://localhost:3000/host` in Chrome, Edge, or Firefox. *(Using `localhost` provides the secure browser context required for screen capture permissions.)*
-   - Select your capture preference and click **Start Screen Sharing**, then grant screen-sharing permission in the browser dialog.
-2. **On Phones, Tablets, or Other Laptops**:
-   - Ensure the device is connected to the **same Wi-Fi network** as the host computer.
-   - Either **scan the QR code** shown on the Host Dashboard with your phone camera, or open the **Viewer URL** (e.g., `http://192.168.1.42:3000`) in any browser.
-3. **Firewall Tip (Windows)**:
-   - If other devices cannot reach the Viewer URL, allow Node.js through **Windows Defender Firewall** on Private Networks (or allow inbound TCP port `3000`).
